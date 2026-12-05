@@ -14,6 +14,9 @@ const store = new MongoDBStore({
   uri: String(process.env.MONGO_URL),
   collection: "sessions",
 });
+store.on("error", function (err) {
+  console.log("ERROR on session store:", err);
+});
 
 /** 1-ENTRANCE **/
 const app = express();

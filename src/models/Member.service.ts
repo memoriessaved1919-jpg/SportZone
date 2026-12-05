@@ -15,10 +15,10 @@ class MemberService {
 
   public async processSignup(input: MemberInput): Promise<Member> {
     // Faqat bitta SHOP (admin) bo'lishi mumkin
-    const exist = await this.memberModel
-      .findOne({ memberType: MemberType.SHOP })
-      .exec();
-    if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    // const exist = await this.memberModel
+    //   .findOne({ memberType: MemberType.SHOP })
+    //   .exec();
+    // if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
 
     // Parolni hash qilish
     const salt = await bcrypt.genSalt();

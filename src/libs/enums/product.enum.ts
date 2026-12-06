@@ -27,6 +27,7 @@ export enum ProductSize {
   L = "L",
   XL = "XL",
 
+  SIZE_225 = "225",
   SIZE_230 = "230",
   SIZE_235 = "235",
   SIZE_240 = "240",

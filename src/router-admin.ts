@@ -1,6 +1,8 @@
 import express from "express";
 const routerAdmin = express.Router();
 import shopController from "./controllers/shop.controller";
+import productController from "./controllers/product.controller";
+import makeUploader from "./libs/utils/uploader";
 
 /** Shop **/
 routerAdmin.get("/", shopController.goHome);
@@ -12,5 +14,23 @@ routerAdmin
   .post("/signup", shopController.processSignup);
 routerAdmin.get("/logout", shopController.logout);
 routerAdmin.get("/check-me", shopController.checkAuthSession);
+
+/** Product **/
+routerAdmin.get(
+  "/product/all",
+  shopController.verifyShop,
+  productController.getAllProduct,
+);
+routerAdmin.post(
+  "/product/create",
+  shopController.verifyShop,
+  makeUploader("products").array("productImages", 5),
+  productController.createNewProduct,
+);
+routerAdmin.post(
+  "/product/:id",
+  shopController.verifyShop,
+  productController.updateChosenProduct,
+);
 
 export default routerAdmin;

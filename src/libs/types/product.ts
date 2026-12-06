@@ -3,12 +3,14 @@ import {
   ProductCollection,
   ProductSize,
   ProductStatus,
+  ProductType,
 } from "../enums/product.enum";
 
 export interface Product {
   _id: ObjectId;
   productStatus: ProductStatus;
   productCollection: ProductCollection;
+  productType: ProductType;
   productName: string;
   productBrand?: string;
   productPrice: number;
@@ -24,6 +26,7 @@ export interface Product {
 export interface ProductInput {
   productStatus?: ProductStatus;
   productCollection: ProductCollection;
+  productType: ProductType;
   productName: string;
   productBrand?: string;
   productPrice: number;
@@ -38,6 +41,7 @@ export interface ProductUpdateInput {
   _id: ObjectId;
   productStatus?: ProductStatus;
   productCollection?: ProductCollection;
+  productType?: ProductType;
   productName?: string;
   productBrand?: string;
   productPrice?: number;

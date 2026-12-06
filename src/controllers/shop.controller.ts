@@ -112,7 +112,7 @@ shopController.getUsers = async (req: Request, res: Response) => {
     console.log("getUsers");
     const result = await memberService.getUsers();
 
-    res.send(result); // 8-bosqichda: res.render("users", { users: result })
+    res.render("users", { users: result });
   } catch (err) {
     console.log("Error, getUsers", err);
     res.redirect("/admin/login");

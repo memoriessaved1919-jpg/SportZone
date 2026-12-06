@@ -3,6 +3,7 @@ import {
   ProductCollection,
   ProductSize,
   ProductStatus,
+  ProductType,
 } from "../libs/enums/product.enum";
 
 const productSchema = new Schema(
@@ -16,6 +17,12 @@ const productSchema = new Schema(
     productCollection: {
       type: String,
       enum: ProductCollection,
+      required: true,
+    },
+
+    productType: {
+      type: String,
+      enum: ProductType,
       required: true,
     },
 

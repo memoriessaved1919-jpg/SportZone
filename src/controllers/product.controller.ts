@@ -16,7 +16,7 @@ productController.getAllProduct = async (req: Request, res: Response) => {
     console.log("getAllProduct");
     const data = await productService.getAllProduct();
 
-    res.send(data); // 8-bosqichda: res.render("products", { products: data })
+    res.render("products", { products: data });
   } catch (err) {
     console.log("Error, getAllProduct", err);
     if (err instanceof Errors) res.status(err.code).json(err);

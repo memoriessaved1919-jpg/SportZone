@@ -1,0 +1,173 @@
+<%- include('includes/header') %>
+
+<link rel="stylesheet" type="text/css" href="/css/products.css" />
+
+<body>
+  <div class="products-container">
+    <div class="navigation-menu">
+      <ul class="nav justify-content-center">
+        <li class="nav-item">
+          <a class="nav-link" href="/admin">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/admin/product/all">Products</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/user/all">Users</a>
+        </li>
+        <li class="nav-item" onclick="return confirm('Do you want to logout?')">
+          <a class="nav-link" href="/admin/logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="restaurant-menu-frame">
+      <div class="board">
+        <!-- MAHSULOTLAR JADVALI -->
+        <div class="dishes-table">
+          <span class="new-dish-txt" style="margin-bottom: 30px">
+            SPORTZONE PRODUCTS
+          </span>
+          <table class="table table-bordered table-hover">
+            <thead class="thead-light">
+              <tr>
+                <th scope="col">No</th>
+                <th scope="col">Product Name</th>
+                <th scope="col">Collection</th>
+                <th scope="col">Type</th>
+                <th scope="col">Brand</th>
+                <th scope="col">Size</th>
+                <th scope="col">Price</th>
+                <th scope="col">Left Count</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody style="background: white">
+              <% products.map(function (value, key) { %>
+              <tr>
+                <td><%= key + 1 %></td>
+                <td><%= value.productName %></td>
+                <td><%= value.productCollection %></td>
+                <td><%= value.productType || "-" %></td>
+                <td><%= value.productBrand || "-" %></td>
+                <td><%= value.productSize %></td>
+                <td><%= value.productPrice %></td>
+                <td><%= value.productLeftCount %></td>
+                <td>
+                  <select class="spec-select new-product-status" id="<%= value._id %>">
+                    <option value="PAUSE" <%= value.productStatus === "PAUSE" ? "selected" : "" %>>PAUSE</option>
+                    <option value="PROCESS" <%= value.productStatus === "PROCESS" ? "selected" : "" %>>PROCESS</option>
+                    <option value="DELETE" <%= value.productStatus === "DELETE" ? "selected" : "" %>>DELETE</option>
+                  </select>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
+            <button class="btn btn-primary" id="process-btn">New Product</button>
+          </div>
+        </div>
+
+        <!-- YANGI MAHSULOT FORMASI -->
+        <form
+          onsubmit="return validateForm()"
+          action="/admin/product/create"
+          method="POST"
+          class="dish-container"
+          enctype="multipart/form-data"
+        >
+          <div class="long-input" style="display: flex; align-items: center">
+            <span class="new-dish-txt">NEW PRODUCT DETAIL</span>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Product Name</label>
+              <input type="text" placeholder="Name" name="productName" class="product-name" />
+            </div>
+            <div class="half-input">
+              <label>Brand</label>
+              <input type="text" placeholder="Nike, Adidas..." name="productBrand" class="product-brand" />
+            </div>
+          </div>
+          <input name="productStatus" value="PAUSE" class="product-status" hidden />
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Product Price</label>
+              <input type="number" placeholder="Price" name="productPrice" class="product-price" />
+            </div>
+            <div class="half-input">
+              <label>Left Count</label>
+              <input type="number" placeholder="Count" name="productLeftCount" class="product-left-count" />
+            </div>
+          </div>
+
+            <div class="half-input-frame">
+            <div class="half-input">
+              <label>Collection</label>
+              <select class="product-collection" name="productCollection">
+                <option value="FOOTBALL" selected>Football</option>
+                <option value="BASKETBALL">Basketball</option>
+                <option value="FITNESS">Fitness</option>
+                <option value="TENNIS">Tennis</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="half-input">
+              <label>Type</label>
+              <select class="product-type" name="productType">
+                <option value="SHOES" selected>Shoes</option>
+                <option value="CLOTHING">Clothing</option>
+                <option value="BALL">Ball</option>
+                <option value="EQUIPMENT">Equipment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="half-input-frame">
+            <div class="half-input">
+              <label>Size</label>
+              <select class="product-size" name="productSize"></select>
+            </div>
+          </div>
+
+          <div class="long-input">
+            <label>Product Description</label>
+            <textarea name="productDesc" class="product-desc"></textarea>
+          </div>
+
+          <div class="img-frame">
+            <label>Product Images</label>
+            <div class="media-frame">
+              <% [1, 2, 3, 4, 5].forEach(function (order) { %>
+              <div class="upload-img-box">
+                <img src="/img/upload.svg" id="image-section-<%= order %>" />
+                <input
+                  type="file"
+                  id="file"
+                  name="productImages"
+                  class="image-<%= order %>"
+                  accept="image/jpeg, image/png"
+                  <%= order === 1 ? "required" : "" %>
+                  onchange="previewFileHandler(this, <%= order %>)"
+                />
+              </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="operation-buttons">
+            <button type="button" class="btn btn-danger" id="cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="create-btn">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript" src="/js/products.js"></script>
+</body>
+
+<%- include('includes/footer') %>

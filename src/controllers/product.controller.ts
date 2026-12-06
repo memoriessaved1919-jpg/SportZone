@@ -3,6 +3,9 @@ import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import { AdminRequest } from "../libs/types/member";
 import { ProductInput } from "../libs/types/product";
+import ProductService from "../models/Product.service";
+
+const productService = new ProductService();
 
 const productController: T = {};
 
@@ -11,8 +14,9 @@ const productController: T = {};
 productController.getAllProduct = async (req: Request, res: Response) => {
   try {
     console.log("getAllProduct");
-    // TODO: ProductService.getAllProduct (7-bosqich)
-    res.send("Products page");
+    const data = await productService.getAllProduct();
+
+    res.send(data); // 8-bosqichda: res.render("products", { products: data })
   } catch (err) {
     console.log("Error, getAllProduct", err);
     if (err instanceof Errors) res.status(err.code).json(err);
@@ -30,11 +34,13 @@ productController.createNewProduct = async (
       throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
 
     const data: ProductInput = req.body;
-    console.log("data", data);
     data.productImages = req.files.map((ele) => ele.path.replace(/\\/g, "/"));
 
-    // TODO: ProductService.createNewProduct (7-bosqich)
-    res.send(data);
+    await productService.createNewProduct(data);
+
+    res.send(
+      `<script>alert("Successful creation"); window.location.replace("/admin/product/all");</script>`,
+    );
   } catch (err) {
     console.log("Error, createNewProduct", err);
     const message =
@@ -48,10 +54,11 @@ productController.createNewProduct = async (
 productController.updateChosenProduct = async (req: Request, res: Response) => {
   try {
     console.log("updateChosenProduct");
-    const id = req.params.id;
+    const id = req.params.id as string;
 
-    // TODO: ProductService.updateChosenProduct (7-bosqich)
-    res.status(HttpCode.OK).json({ id: id, input: req.body });
+    const result = await productService.updateChosenProduct(id, req.body);
+
+    res.status(HttpCode.OK).json({ data: result });
   } catch (err) {
     console.log("Error, updateChosenProduct", err);
     if (err instanceof Errors) res.status(err.code).json(err);

@@ -3,7 +3,7 @@ import { T } from "../libs/types/common";
 import MemberService from "../models/Member.service";
 import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
-import Errors, { Message } from "../libs/Errors";
+import Errors, { HttpCode, Message } from "../libs/Errors";
 
 const memberService = new MemberService();
 
@@ -60,7 +60,7 @@ shopController.processSignup = async (req: AdminRequest, res: Response) => {
     );
   }
 };
-    
+
 shopController.processLogin = async (req: AdminRequest, res: Response) => {
   try {
     console.log("processLogin");
@@ -69,7 +69,7 @@ shopController.processLogin = async (req: AdminRequest, res: Response) => {
     const result = await memberService.processLogin(input);
 
     req.session.member = result;
-       req.session.save(function (err) {
+    req.session.save(function (err) {
       if (err) console.log("ERROR on session save:", err);
       res.redirect("/admin");
     });
@@ -104,6 +104,31 @@ shopController.checkAuthSession = async (req: AdminRequest, res: Response) => {
   } catch (err) {
     console.log("Error, checkAuthSession", err);
     res.send(err);
+  }
+};
+
+shopController.getUsers = async (req: Request, res: Response) => {
+  try {
+    console.log("getUsers");
+    const result = await memberService.getUsers();
+
+    res.send(result); // 8-bosqichda: res.render("users", { users: result })
+  } catch (err) {
+    console.log("Error, getUsers", err);
+    res.redirect("/admin/login");
+  }
+};
+
+shopController.updateChosenUser = async (req: Request, res: Response) => {
+  try {
+    console.log("updateChosenUser");
+    const result = await memberService.updateChosenUser(req.body);
+
+    res.status(HttpCode.OK).json({ data: result });
+  } catch (err) {
+    console.log("Error, updateChosenUser", err);
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
   }
 };
 

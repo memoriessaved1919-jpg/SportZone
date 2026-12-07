@@ -1,8 +1,10 @@
+import cors from "cors";
 import express from "express";
 import path from "path";
 import router from "./router";
 import routerAdmin from "./router-admin";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
 import { MORGAN_FORMAT } from "./libs/config";
 
 import session from "express-session";
@@ -24,6 +26,8 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads"));
 app.use(express.urlencoded({ extended: true })); // Traditional API
 app.use(express.json()); // REST API
+app.use(cors({ credentials: true, origin: true }));
+app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT)); // Logging standartlari
 
 /** 2-SESSIONS **/

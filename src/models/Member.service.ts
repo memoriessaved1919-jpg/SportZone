@@ -81,6 +81,55 @@ class MemberService {
 
   /** SSR (Adminka) **/
 
+  public async updateMember(
+    member: Member,
+    input: MemberUpdateInput,
+  ): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+
+    // Faqat user o'zi o'zgartirishi mumkin bo'lgan maydonlar
+    const update: MemberUpdateInput = { _id: memberId };
+    if (input.memberNick) update.memberNick = input.memberNick;
+    if (input.memberPhone) update.memberPhone = input.memberPhone;
+    if (input.memberAddress) update.memberAddress = input.memberAddress;
+    if (input.memberDesc) update.memberDesc = input.memberDesc;
+    if (input.memberImage) update.memberImage = input.memberImage;
+    if (input.memberPassword) {
+      const salt = await bcrypt.genSalt();
+      update.memberPassword = await bcrypt.hash(input.memberPassword, salt);
+    }
+
+    try {
+      const result = await this.memberModel
+        .findOneAndUpdate({ _id: memberId }, update, { new: true })
+        .lean()
+        .exec();
+      if (!result)
+        throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+
+      return result as unknown as Member;
+    } catch (err) {
+      console.log("Error, model.updateMember", err);
+      if (err instanceof Errors) throw err;
+      throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+    }
+  }
+
+  public async getTopUsers(): Promise<Member[]> {
+    const result = await this.memberModel
+      .find({
+        memberStatus: MemberStatus.ACTIVE,
+        memberType: MemberType.USER,
+        memberPoints: { $gte: 1 },
+      })
+      .sort({ memberPoints: -1 })
+      .limit(4)
+      .lean()
+      .exec();
+
+    return result as unknown as Member[];
+  }
+
   public async processSignup(input: MemberInput): Promise<Member> {
     // Faqat bitta SHOP (admin) bo'lishi mumkin
     const exist = await this.memberModel

@@ -79,6 +79,24 @@ class MemberService {
     return result as unknown as Member;
   }
 
+  public async addUserPoint(member: Member, point: number): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const result = await this.memberModel
+      .findOneAndUpdate(
+        {
+          _id: memberId,
+          memberType: MemberType.USER,
+          memberStatus: MemberStatus.ACTIVE,
+        },
+        { $inc: { memberPoints: point } },
+        { new: true },
+      )
+      .lean()
+      .exec();
+
+    return result as unknown as Member;
+  }
+
   /** SSR (Adminka) **/
 
   public async updateMember(

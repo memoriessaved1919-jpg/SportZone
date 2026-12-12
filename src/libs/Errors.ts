@@ -21,6 +21,8 @@ export enum Message {
   NO_MEMBER_NICK = "No member with that nick!",
   WRONG_PASSWORD = "Wrong password, please try again!",
   NOT_AUTHENTICATED = "You are not authenticated, please login first!",
+
+  NOT_ENOUGH_STOCK = "Not enough stock for this product!",
 }
 
 class Errors extends Error {

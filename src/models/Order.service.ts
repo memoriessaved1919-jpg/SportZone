@@ -4,6 +4,7 @@ import ProductModel from "../schema/Product.model";
 import MemberService from "./Member.service";
 import { Member } from "../libs/types/member";
 import {
+  AdminOrderInquiry,
   Order,
   OrderInquiry,
   OrderItemInput,
@@ -58,6 +59,8 @@ class OrderService {
       const quantity = Number(item.itemQuantity);
       if (!product || !Number.isInteger(quantity) || quantity < 1)
         throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+      if (quantity > product.productLeftCount)
+        throw new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
 
       return {
         productId: product._id as unknown as ObjectId,
@@ -160,6 +163,9 @@ class OrderService {
     if (!allowedChanges[currentStatus]?.includes(orderStatus))
       throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
 
+    // To'lov qilinganda (PAUSE → PROCESS) ombordan ayiramiz
+    if (orderStatus === OrderStatus.PROCESS) await this.decreaseStock(orderId);
+
     const result = await this.orderModel
       .findOneAndUpdate(
         { _id: orderId, memberId: memberId, orderStatus: currentStatus },
@@ -168,11 +174,133 @@ class OrderService {
       )
       .lean()
       .exec();
-    if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+    if (!result) {
+      // holat yangilanmasa, ayirilgan sonni qaytaramiz
+      if (orderStatus === OrderStatus.PROCESS) await this.increaseStock(orderId);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+    }
 
     // To'lov qilinganda (PAUSE → PROCESS) user'ga 1 ball
     if (orderStatus === OrderStatus.PROCESS)
       await this.memberService.addUserPoint(member, 1);
+
+    return result as unknown as Order;
+  }
+
+  /** STOCK (ombordagi son) **/
+
+  private async decreaseStock(orderId: ObjectId): Promise<void> {
+    const items = await this.orderItemModel.find({ orderId: orderId }).lean().exec();
+    const done: { productId: ObjectId; itemQuantity: number }[] = [];
+
+    for (const item of items) {
+      // faqat yetarli bo'lsa ayiramiz: ikki kishi bir vaqtda olsa ham minusga tushmaydi
+      const update = await this.productModel
+        .updateOne(
+          { _id: item.productId, productLeftCount: { $gte: item.itemQuantity } },
+          { $inc: { productLeftCount: -item.itemQuantity } }
+        )
+        .exec();
+
+      if (update.modifiedCount === 0) {
+        // birortasi yetmasa, oldin ayirilganlarini qaytaramiz
+        for (const ele of done) {
+          await this.productModel
+            .updateOne({ _id: ele.productId }, { $inc: { productLeftCount: ele.itemQuantity } })
+            .exec();
+        }
+        throw new Errors(HttpCode.BAD_REQUEST, Message.NOT_ENOUGH_STOCK);
+      }
+      done.push({
+        productId: item.productId as unknown as ObjectId,
+        itemQuantity: item.itemQuantity,
+      });
+    }
+  }
+
+  private async increaseStock(orderId: ObjectId): Promise<void> {
+    const items = await this.orderItemModel.find({ orderId: orderId }).lean().exec();
+    for (const item of items) {
+      await this.productModel
+        .updateOne({ _id: item.productId }, { $inc: { productLeftCount: item.itemQuantity } })
+        .exec();
+    }
+  }
+
+  /** SSR (Adminka) **/
+
+  public async getAllOrders(inquiry: AdminOrderInquiry): Promise<Order[]> {
+    const match: T = {};
+    if (inquiry.orderStatus) match.orderStatus = inquiry.orderStatus;
+
+    const result = await this.orderModel
+      .aggregate([
+        { $match: match },
+        { $sort: { createdAt: -1 } },
+        { $skip: (inquiry.page - 1) * inquiry.limit },
+        { $limit: inquiry.limit },
+        {
+          $lookup: {
+            from: "orderItems",
+            localField: "_id",
+            foreignField: "orderId",
+            as: "orderItems",
+          },
+        },
+        {
+          $lookup: {
+            from: "products",
+            localField: "orderItems.productId",
+            foreignField: "_id",
+            as: "productData",
+          },
+        },
+        {
+          $lookup: {
+            from: "members",
+            localField: "memberId",
+            foreignField: "_id",
+            as: "memberData",
+          },
+        },
+        // parol adminkaga ham chiqmasin
+        { $project: { "memberData.memberPassword": 0 } },
+      ])
+      .exec();
+
+    return result as Order[];
+  }
+
+  public async updateChosenOrder(input: OrderUpdateInput): Promise<Order> {
+    const orderId = shapeIntoMongooseObjectId(input.orderId);
+    const orderStatus = input.orderStatus;
+
+    // Do'kon egasi uchun ruxsat etilgan o'tishlar
+    const allowedChanges: T = {
+      [OrderStatus.PAUSE]: [OrderStatus.DELETE],
+      [OrderStatus.PROCESS]: [OrderStatus.FINISH, OrderStatus.DELETE],
+    };
+
+    const order = await this.orderModel.findById(orderId).lean().exec();
+    if (!order) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    const currentStatus = order.orderStatus as OrderStatus;
+    if (!allowedChanges[currentStatus]?.includes(orderStatus))
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    const result = await this.orderModel
+      .findOneAndUpdate(
+        { _id: orderId, orderStatus: currentStatus },
+        { orderStatus: orderStatus },
+        { new: true }
+      )
+      .lean()
+      .exec();
+    if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    // To'langan buyurtma bekor qilinsa (PROCESS → DELETE), mahsulotlar omborga qaytadi
+    if (currentStatus === OrderStatus.PROCESS && orderStatus === OrderStatus.DELETE)
+      await this.increaseStock(orderId as unknown as ObjectId);
 
     return result as unknown as Order;
   }

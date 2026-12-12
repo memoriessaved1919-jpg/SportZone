@@ -1,6 +1,7 @@
 import { ObjectId } from "mongoose";
 import { OrderStatus } from "../enums/order.enum";
 import { Product } from "./product";
+import { Member } from "./member";
 
 export interface OrderItem {
   _id: ObjectId;
@@ -23,6 +24,8 @@ export interface Order {
   /** aggregate ($lookup) orqali qo'shiladi **/
   orderItems: OrderItem[];
   productData: Product[];
+  /** faqat adminka uchun ($lookup) **/
+  memberData?: Member[];
 }
 
 export interface OrderItemInput {
@@ -41,4 +44,11 @@ export interface OrderInquiry {
 export interface OrderUpdateInput {
   orderId: string;
   orderStatus: OrderStatus;
+}
+
+/** Adminka: status ixtiyoriy (bo'lmasa hammasi) **/
+export interface AdminOrderInquiry {
+  page: number;
+  limit: number;
+  orderStatus?: OrderStatus;
 }

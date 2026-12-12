@@ -2,6 +2,7 @@ import express from "express";
 const routerAdmin = express.Router();
 import shopController from "./controllers/shop.controller";
 import productController from "./controllers/product.controller";
+import orderController from "./controllers/order.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Shop **/
@@ -43,6 +44,18 @@ routerAdmin.post(
   "/user/edit",
   shopController.verifyShop,
   shopController.updateChosenUser,
+);
+
+/** Order **/
+routerAdmin.get(
+  "/order/all",
+  shopController.verifyShop,
+  orderController.getAllOrders,
+);
+routerAdmin.post(
+  "/order/edit",
+  shopController.verifyShop,
+  orderController.updateChosenOrder,
 );
 
 export default routerAdmin;

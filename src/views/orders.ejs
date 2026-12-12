@@ -1,0 +1,138 @@
+<%- include('includes/header') %>
+
+<link rel="stylesheet" type="text/css" href="/css/orders.css" />
+
+<body>
+  <div class="orders-container">
+    <div class="navigation-menu">
+      <ul class="nav justify-content-center">
+        <li class="nav-item">
+          <a class="nav-link" href="/admin">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/product/all">Products</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/user/all">Users</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/admin/order/all">Orders</a>
+        </li>
+        <li class="nav-item" onclick="return confirm('Do you want to logout?')">
+          <a class="nav-link" href="/admin/logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="orders-frame">
+      <div class="board">
+        <span class="header-name">All Orders</span>
+
+        <!-- HOLAT BO'YICHA FILTR -->
+        <div class="status-tabs">
+          <% ["ALL", "PAUSE", "PROCESS", "FINISH", "DELETE"].map(function (item) { %>
+          <a
+            class="status-tab <%= activeStatus === item ? 'active' : '' %>"
+            href="/admin/order/all<%= item === 'ALL' ? '' : '?status=' + item %>"
+          ><%= item %></a>
+          <% }) %>
+        </div>
+
+        <table class="table table-hover table-sm order-table">
+          <thead class="thead-light">
+            <tr>
+              <th scope="col">No</th>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Items</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody style="background: white">
+            <% if (orders.length === 0) { %>
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 30px">No orders yet</td>
+            </tr>
+            <% } %>
+
+            <% orders.map(function (order, index) { %>
+            <% const member = order.memberData[0]; %>
+            <tr>
+              <td><%= (page - 1) * limit + index + 1 %></td>
+              <td>
+                <b>#<%= String(order._id).slice(-6).toUpperCase() %></b>
+                <div class="sub-text"><%= new Date(order.createdAt).toLocaleString("en-GB") %></div>
+              </td>
+              <td>
+                <% if (member) { %>
+                <b><%= member.memberNick %></b>
+                <div class="sub-text"><%= member.memberPhone %></div>
+                <div class="sub-text"><%= member.memberAddress ? member.memberAddress : "No address" %></div>
+                <% } else { %>
+                <span class="sub-text">Deleted user</span>
+                <% } %>
+              </td>
+              <td>
+                <% order.orderItems.map(function (item) { %>
+                <% const product = order.productData.find(function (ele) { return String(ele._id) === String(item.productId); }); %>
+                <div class="order-item">
+                  <% if (product) { %>
+                  <img src="/<%= product.productImages[0] %>" alt="" />
+                  <% } %>
+                  <span>
+                    <%= product ? product.productName : "Deleted product" %>
+                    <span class="sub-text">
+                      <%= product ? "(" + product.productSize + ")" : "" %>
+                      ₩<%= item.itemPrice.toLocaleString() %> × <%= item.itemQuantity %>
+                    </span>
+                  </span>
+                </div>
+                <% }) %>
+              </td>
+              <td>
+                <b>₩<%= order.orderTotal.toLocaleString() %></b>
+                <div class="sub-text">
+                  Delivery: <%= order.orderDelivery === 0 ? "FREE" : "₩" + order.orderDelivery.toLocaleString() %>
+                </div>
+              </td>
+              <td style="width: 14%">
+                <% if (order.orderStatus === "PAUSE") { %>
+                <select class="spec-select order-status" id="<%= order._id %>" data-current="PAUSE">
+                  <option value="PAUSE" selected>PAUSE</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+                <% } else if (order.orderStatus === "PROCESS") { %>
+                <select class="spec-select order-status" id="<%= order._id %>" data-current="PROCESS">
+                  <option value="PROCESS" selected>PROCESS</option>
+                  <option value="FINISH">FINISH</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+                <% } else { %>
+                <span class="status-badge <%= order.orderStatus.toLowerCase() %>"><%= order.orderStatus %></span>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <!-- SAHIFALASH -->
+        <div class="pagination-box">
+          <% const statusQuery = activeStatus === "ALL" ? "" : "status=" + activeStatus + "&"; %>
+          <% if (page > 1) { %>
+          <a class="page-btn" href="/admin/order/all?<%= statusQuery %>page=<%= page - 1 %>">← Prev</a>
+          <% } %>
+          <span class="page-num">Page <%= page %></span>
+          <% if (orders.length === limit) { %>
+          <a class="page-btn" href="/admin/order/all?<%= statusQuery %>page=<%= page + 1 %>">Next →</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript" src="/js/orders.js"></script>
+</body>
+
+<%- include('includes/footer') %>

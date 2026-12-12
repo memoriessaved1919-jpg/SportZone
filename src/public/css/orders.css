@@ -1,0 +1,161 @@
+.orders-container {
+  position: relative;
+  width: auto;
+  height: auto;
+  min-width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(-45deg, #0b0b1a, #3a1fb8, #111827, #6440fb);
+}
+
+.orders-container a {
+  text-decoration: none;
+}
+
+.orders-container .nav-item a {
+  color: #ffd84d;
+}
+
+.orders-container .navigation-menu {
+  position: absolute;
+  z-index: 10000;
+  top: 1%;
+  color: #efefee;
+  font-size: 40px;
+  font-family: monospace;
+}
+
+.orders-container .orders-frame {
+  position: relative;
+  padding-bottom: 80px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orders-container .board {
+  position: relative;
+  margin-top: 100px;
+  width: 1320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orders-container .header-name {
+  margin-top: 30px;
+  font-family: "Source Serif Pro";
+  font-size: 30px;
+  color: #ffffff;
+}
+
+/* STATUS FILTR */
+.orders-container .status-tabs {
+  margin: 24px 0;
+  display: flex;
+  gap: 10px;
+}
+
+.orders-container .status-tab {
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.orders-container .status-tab:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.orders-container .status-tab.active {
+  background: #ffd84d;
+  border-color: #ffd84d;
+  color: #1b1464;
+}
+
+/* JADVAL */
+.orders-container .order-table {
+  width: 90%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.orders-container table td,
+.orders-container table th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.orders-container .sub-text {
+  font-size: 12px;
+  color: #888888;
+}
+
+.orders-container .order-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  text-align: left;
+}
+
+.orders-container .order-item img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f4f4f2;
+}
+
+.orders-container .spec-select {
+  padding: 0 7px;
+  height: 27px;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #4f547b;
+}
+
+.orders-container .status-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.orders-container .status-badge.finish {
+  background: #e6f4ea;
+  color: #1e7a34;
+}
+
+.orders-container .status-badge.delete {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+/* SAHIFALASH */
+.orders-container .pagination-box {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffffff;
+}
+
+.orders-container .page-btn {
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1b1464;
+  font-weight: 600;
+}

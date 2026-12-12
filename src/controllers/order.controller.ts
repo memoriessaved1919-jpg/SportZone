@@ -1,7 +1,11 @@
-import { Response } from "express";
+import { Request, Response } from "express";
 import { T } from "../libs/types/common";
 import { ExtendedRequest } from "../libs/types/member";
-import { OrderInquiry, OrderUpdateInput } from "../libs/types/order";
+import {
+  AdminOrderInquiry,
+  OrderInquiry,
+  OrderUpdateInput,
+} from "../libs/types/order";
 import { OrderStatus } from "../libs/enums/order.enum";
 import OrderService from "../models/Order.service";
 import Errors, { HttpCode, Message } from "../libs/Errors";
@@ -55,6 +59,51 @@ orderController.updateOrder = async (req: ExtendedRequest, res: Response) => {
     res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("Error, updateOrder", err);
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
+/** SSR (Adminka) **/
+
+orderController.getAllOrders = async (req: Request, res: Response) => {
+  try {
+    console.log("getAllOrders");
+    const { status, page } = req.query;
+
+    // status berilmasa yoki noto'g'ri bo'lsa — barcha buyurtmalar
+    const orderStatus = Object.values(OrderStatus).includes(status as OrderStatus)
+      ? (status as OrderStatus)
+      : undefined;
+
+    const inquiry: AdminOrderInquiry = {
+      page: Math.max(Number(page) || 1, 1),
+      limit: 20,
+      orderStatus,
+    };
+    const data = await orderService.getAllOrders(inquiry);
+
+    res.render("orders", {
+      orders: data,
+      activeStatus: orderStatus ?? "ALL",
+      page: inquiry.page,
+      limit: inquiry.limit,
+    });
+  } catch (err) {
+    console.log("Error, getAllOrders", err);
+    res.redirect("/admin/login");
+  }
+};
+
+orderController.updateChosenOrder = async (req: Request, res: Response) => {
+  try {
+    console.log("updateChosenOrder");
+    const input: OrderUpdateInput = req.body;
+    const result = await orderService.updateChosenOrder(input);
+
+    res.status(HttpCode.OK).json({ data: result });
+  } catch (err) {
+    console.log("Error, updateChosenOrder", err);
     if (err instanceof Errors) res.status(err.code).json(err);
     else res.status(Errors.standard.code).json(Errors.standard);
   }
